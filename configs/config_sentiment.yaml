@@ -26,6 +26,14 @@ featurizer:
       ngram_range: [1, 2]
       norm: l2
 
+data:
+  default: imdb
+  datasets:
+    imdb:
+      path: /home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb
+    20newsgroups:
+      path: null
+
 models:
   - name: log_reg
     class: LogisticRegression

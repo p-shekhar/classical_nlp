@@ -35,13 +35,11 @@ class Preprocessing_imdb:
         # Convert to pandas DataFrame for easier manipulation
         df_train = self.dataset["train"].to_pandas().reset_index(drop=True)
         df_test  = self.dataset["test"].to_pandas().reset_index(drop=True)
-        # print('---- Shapes before cleaning ----')
-        # print(f'Training: {df_train['label'].value_counts()}')
-        # print(f'Testing: {df_test['label'].value_counts()}')
 
-        ## Defining label mappings
-        label2id = {0: 0, 1: 1}
-        id2label = {0: "neg", 1: "pos"}
+
+        # ## Defining label mappings
+        # label2id = {0: 0, 1: 1}
+        # id2label = {0: "neg", 1: "pos"}
 
 
         ## Removing duplicates
@@ -54,9 +52,6 @@ class Preprocessing_imdb:
         after_train = len(df_train)
         after_test = len(df_test)
         
-        # print('---- Removing duplicates ----')
-        # print("Train: ", before_train, "→", after_train, " (removed:", before_train - after_train, ")")
-        # print("Test : ", before_test,  "→", after_test,  " (removed:", before_test  - after_test,  ")")
 
         ## Splitting into train and validation sets
         X = df_train["text"].to_list()
@@ -68,12 +63,6 @@ class Preprocessing_imdb:
                                                             random_state=self.random_state,
                                                             stratify=y  # this makes it stratified by label
                                                         )
-
-        # print('---- Train/Val split ----')
-        # print("Train size:", len(X_train))
-        # print('Train label distribution:\n', pd.Series(y_train).value_counts())
-        # print("Validation size:", len(X_val))
-        # print('Validation label distribution:\n', pd.Series(y_val).value_counts())
 
         ## Creating final DataFrames
         df_train_final = pd.DataFrame({"text": X_train, "label": y_train})

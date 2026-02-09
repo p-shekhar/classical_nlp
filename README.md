@@ -1,6 +1,6 @@
-# Classical NLP — IMDB Sentiment Analysis
+# Classical NLP
 
-This project provides a classical (non‑deep‑learning) NLP pipeline for IMDB sentiment classification. It includes:
+This project provides a classical (non‑deep‑learning) NLP pipeline for sentiment/text classification. It supports **two datasets**: IMDB and 20 Newsgroups. It includes:
 
 - data download helpers
 - preprocessing (cleaning, normalization, tokenization)
@@ -44,7 +44,7 @@ If you prefer regular `pip`, install the dependencies listed in `pyproject.toml`
 
 ## Download Data
 
-IMDB is fetched from Hugging Face and saved to disk in HF format.
+IMDB is fetched from Hugging Face and saved to disk in HF format. 20 Newsgroups is fetched via scikit‑learn (no local path required).
 
 ```bash
 uv run python scripts/download_sentiment_data.py \
@@ -55,13 +55,21 @@ uv run python scripts/download_sentiment_data.py \
 This creates:
 ```
 /home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb
+
+For 20 Newsgroups (optional download script — also available via sklearn on the fly):
+
+```bash
+uv run python scripts/download_sentiment_data.py \
+  --dataset 20newsgroups \
+  --output /home/shekharp/Documents/classical_nlp_pytorch/data/raw
+```
 ```
 
 ---
 
 ## Configuration
 
-All featurizer and model hyperparameters live in:
+All featurizer, model, and dataset settings live in:
 
 ```
 configs/config_sentiment.yaml
@@ -132,16 +140,16 @@ models:
 
 ## Run the Pipeline
 
-Basic run (config default featurizer + all models):
+Basic run (default dataset from config, config default featurizer + all models):
 
 ```bash
 uv run python main.py --config configs/config_sentiment.yaml --logfile run_001.log
 ```
 
-Run with a featurizer override:
+Run with a dataset + featurizer override:
 
 ```bash
-uv run python main.py --featurizer tfidf_character --logfile run_002.log
+uv run python main.py --data 20newsgroups --featurizer tfidf_character --logfile run_002.log
 ```
 
 Run with a single model:
@@ -202,3 +210,22 @@ If you want to extend this:
 - add more featurizers (e.g., BM25)
 - add model calibration or cross‑validation
 - log results as JSON/CSV for easier experiment tracking
+### Datasets
+
+Datasets are defined under `data.datasets`. The CLI `--data` argument must match one of these keys.
+
+Example:
+
+```yaml
+data:
+  default: imdb
+  datasets:
+    imdb:
+      path: /home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb
+    20newsgroups:
+      path: null
+```
+
+Notes:
+- `imdb` uses the local `path`.
+- `20newsgroups` is loaded via `fetch_20newsgroups`, so `path` is `null`.

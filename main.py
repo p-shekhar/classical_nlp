@@ -5,7 +5,10 @@ from contextlib import contextmanager
 from datetime import datetime
 
 import yaml
+from datasets import Dataset, DatasetDict
 from datasets import load_from_disk
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.model_selection import train_test_split
 
 from src.featurizer.sentiment_analysis import Featurizer
 from src.models.sentiment_analysis import SentimentAnalysisModels
@@ -17,6 +20,10 @@ def parse_args() -> argparse.Namespace:
         "--config",
         default="configs/config_sentiment.yaml",
         help="Path to sentiment config file.",
+    )
+    parser.add_argument(
+        "--data",
+        help="Dataset name (must exist under data.datasets in config).",
     )
     parser.add_argument(
         "--featurizer",
@@ -67,9 +74,12 @@ def resolve_featurizer_params(config: dict) -> tuple[str | None, dict]:
     return featurizer_name, featurizer_params
 
 
-def build_active_config(config: dict) -> dict:
+def build_active_config(config: dict, dataset_name: str | None) -> dict:
     featurizer_name, featurizer_params = resolve_featurizer_params(config)
+    data_cfg = config.get("data", {}) or {}
+    dataset_cfg = (data_cfg.get("datasets", {}) or {}).get(dataset_name or "", {}) or {}
     return {
+        "data": {"name": dataset_name, **dataset_cfg},
         "featurizer": {"name": featurizer_name, "params": featurizer_params},
         "models": config.get("models", []),
     }
@@ -79,6 +89,7 @@ def log_header(log_file, args: argparse.Namespace, active_config: dict) -> None:
     log_file.write("=" * 80 + "\n")
     log_file.write(f"Run started: {datetime.now().isoformat(timespec='seconds')}\n")
     log_file.write(f"Config file: {args.config}\n")
+    log_file.write(f"Dataset: {args.data}\n")
     log_file.write(f"CLI featurizer override: {args.featurizer}\n")
     log_file.write("\n")
     print("Active config:")
@@ -119,18 +130,53 @@ def main() -> None:
 
     with tee_output(log_path) as log_file:
         config_data = load_config(args.config)
+        if not args.data:
+            args.data = (config_data.get("data") or {}).get("default", "imdb")
+        allowed_datasets = (config_data.get("data") or {}).get("datasets", {})
+        if args.data not in allowed_datasets:
+            raise ValueError(
+                f"Unknown dataset '{args.data}'. Available: {', '.join(allowed_datasets.keys())}"
+            )
         config_data = apply_overrides(config_data, args.featurizer, args.model)
-        active_config = build_active_config(config_data)
+        active_config = build_active_config(config_data, args.data)
         log_header(log_file, args, active_config)
 
         print("Hello from classical-nlp!")
-        imdb_dataset = load_from_disk('/home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb')
-        preprocess_imdb = Preprocessing_imdb(imdb_dataset,val_size=0.2, random_state=2)
-        cleaned_data = preprocess_imdb.run_pipeline()
+        if args.data == "imdb":
+            imdb_path = allowed_datasets.get("imdb", {}).get("path")
+            if not imdb_path:
+                raise ValueError("Missing path for imdb in config data.datasets.imdb.path")
+            imdb_dataset = load_from_disk(imdb_path)
+            preprocess_imdb = Preprocessing_imdb(imdb_dataset, val_size=0.2, random_state=2)
+            cleaned_data = preprocess_imdb.run_pipeline()
+        else:
+            newsgroups = fetch_20newsgroups(subset="all", remove=())
+            X = newsgroups.data
+            y = newsgroups.target
 
-        X_train = cleaned_data["train"]["text_cleaned"]
-        X_val = cleaned_data["validation"]["text_cleaned"]
-        X_test = cleaned_data["test"]["text_cleaned"]
+            X_train, X_temp, y_train, y_temp = train_test_split(
+                X, y, test_size=0.2, random_state=42, stratify=y
+            )
+            X_val, X_test, y_val, y_test = train_test_split(
+                X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
+            )
+
+            cleaned_data = DatasetDict(
+                {
+                    "train": Dataset.from_dict({"text": X_train, "label": y_train}),
+                    "validation": Dataset.from_dict({"text": X_val, "label": y_val}),
+                    "test": Dataset.from_dict({"text": X_test, "label": y_test}),
+                }
+            )
+
+        if args.data == "imdb":
+            X_train = cleaned_data["train"]["text_cleaned"]
+            X_val = cleaned_data["validation"]["text_cleaned"]
+            X_test = cleaned_data["test"]["text_cleaned"]
+        else:
+            X_train = cleaned_data["train"]["text"]
+            X_val = cleaned_data["validation"]["text"]
+            X_test = cleaned_data["test"]["text"]
 
         featurizer_name, _ = resolve_featurizer_params(config_data)
         print(f"\n--------- Running {featurizer_name} featurizer--------------\n")
@@ -146,7 +192,10 @@ def main() -> None:
         y_test = cleaned_data["test"]["label"]
 
         model_name = args.model or (config_data.get("models") or [{}])[0].get("name", "model")
-        print(f"\n--------- Running {model_name} model--------------\n")
+        if args.model:
+            print(f"\n--------- Running {model_name} model--------------\n")
+        else:
+            print(f"\n--------- Running logistic_reg + linear_svc + nb + sgd + RF models--------------\n")
 
         model_runner = SentimentAnalysisModels(config_data)
         results = model_runner.run(

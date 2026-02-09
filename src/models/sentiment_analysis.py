@@ -59,11 +59,13 @@ class SentimentAnalysisModels:
         return models
 
     def _score(self, y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
+        unique_labels = np.unique(np.concatenate([y_true, y_pred]))
+        average = "binary" if len(unique_labels) <= 2 else "weighted"
         return {
             "accuracy": float(accuracy_score(y_true, y_pred)),
-            "precision": float(precision_score(y_true, y_pred, zero_division=0)),
-            "recall": float(recall_score(y_true, y_pred, zero_division=0)),
-            "f1": float(f1_score(y_true, y_pred, zero_division=0)),
+            "precision": float(precision_score(y_true, y_pred, zero_division=0, average=average)),
+            "recall": float(recall_score(y_true, y_pred, zero_division=0, average=average)),
+            "f1": float(f1_score(y_true, y_pred, zero_division=0, average=average)),
         }
 
     def run(
