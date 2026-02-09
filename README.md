@@ -55,6 +55,7 @@ uv run python scripts/download_sentiment_data.py \
 This creates:
 ```
 /home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb
+```
 
 For 20 Newsgroups (optional download script — also available via sklearn on the fly):
 
@@ -63,9 +64,9 @@ uv run python scripts/download_sentiment_data.py \
   --dataset 20newsgroups \
   --output /home/shekharp/Documents/classical_nlp_pytorch/data/raw
 ```
-```
 
 ---
+
 
 ## Configuration
 
