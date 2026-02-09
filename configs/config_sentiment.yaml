@@ -1,0 +1,53 @@
+featurizer:
+  name: tfidf_word
+  params:
+    ngram_range: [1, 2]
+    min_df: 5
+    max_df: 0.8
+    sublinear_tf: true
+  configs:
+    tfidf_word:
+      ngram_range: [1, 2]
+      min_df: 5
+      max_df: 0.8
+      sublinear_tf: true
+    tfidf_character:
+      ngram_range: [3, 5]
+      min_df: 5
+      max_df: 0.8
+      sublinear_tf: true
+    bow_features:
+      ngram_range: [1, 2]
+      min_df: 5
+      max_df: 0.8
+    hashing:
+      n_features: 1048576
+      alternate_sign: false
+      ngram_range: [1, 2]
+      norm: l2
+
+models:
+  - name: log_reg
+    class: LogisticRegression
+    params:
+      max_iter: 2000
+      random_state: 42
+  - name: linear_svc
+    class: LinearSVC
+    params:
+      C: 1.0
+  - name: multinomial_nb
+    class: MultinomialNB
+    params:
+      alpha: 1.0
+  - name: sgd_classifier
+    class: SGDClassifier
+    params:
+      loss: hinge
+      max_iter: 1000
+      random_state: 42
+  - name: random_forest
+    class: RandomForestClassifier
+    params:
+      n_estimators: 200
+      random_state: 42
