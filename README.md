@@ -137,6 +137,13 @@ models:
       random_state: 42
 ```
 
+Supported model names (for `--model`):
+- `log_reg`
+- `linear_svc`
+- `multinomial_nb`
+- `sgd_classifier`
+- `random_forest`
+
 ---
 
 ## Run the Pipeline
