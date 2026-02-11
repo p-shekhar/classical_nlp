@@ -238,4 +238,4 @@ Notes:
 - `imdb` uses the local `path`.
 - `20newsgroups` is loaded via `fetch_20newsgroups`, so `path` is `null`.
 
-In case of questions/comments/suggestions please drop me a email at: shekharp.erau@gmail.com
+In case of questions/comments/suggestions please drop me an email at: shekharp.erau@gmail.com
