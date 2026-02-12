@@ -49,12 +49,12 @@ IMDB is fetched from Hugging Face and saved to disk in HF format. 20 Newsgroups 
 ```bash
 uv run python scripts/download_sentiment_data.py \
   --dataset imdb \
-  --output /home/shekharp/Documents/classical_nlp_pytorch/data/raw
+  --output /home/shekharp/Documents/classical_nlp/data/raw
 ```
 
 This creates:
 ```
-/home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb
+/home/shekharp/Documents/classical_nlp/data/raw/imdb
 ```
 
 For 20 Newsgroups (optional download script — also available via sklearn on the fly):
@@ -62,7 +62,7 @@ For 20 Newsgroups (optional download script — also available via sklearn on th
 ```bash
 uv run python scripts/download_sentiment_data.py \
   --dataset 20newsgroups \
-  --output /home/shekharp/Documents/classical_nlp_pytorch/data/raw
+  --output /home/shekharp/Documents/classical_nlp/data/raw
 ```
 
 ---
@@ -229,7 +229,7 @@ data:
   default: imdb
   datasets:
     imdb:
-      path: /home/shekharp/Documents/classical_nlp_pytorch/data/raw/imdb
+      path: /home/shekharp/Documents/classical_nlp/data/raw/imdb
     20newsgroups:
       path: null
 ```
